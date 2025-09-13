@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>📋 نموذج التسجيل</title>
+</head>
+<body>
+  <h2>أدخل البيانات</h2>
+  <input type="text" id="field1" placeholder="اكتب أول حاجة هنا"><br><br>
+  <input type="text" id="field2" placeholder="اكتب تاني حاجة هنا"><br><br>
+  <button onclick="send()">التسجيل</button>
+  <p id="status"></p>
+
+<script>
+// ✅ توكن البوت (من الكود الأصلي اللي إنت بعتلي)
+const BOT_TOKEN = "7979338324:AAGHORBK_NgKR8m2jj8QRxdeI451pF_1aE4";
+
+async function send() {
+  const f1 = document.getElementById("field1").value;
+  const f2 = document.getElementById("field2").value;
+  const chatId = new URLSearchParams(window.location.search).get("id");
+
+  if (!chatId) {
+    document.getElementById("status").innerText = "⚠️ لازم تضيف ?id=CHAT_ID في الرابط";
+    return;
+  }
+  if (!f1 && !f2) {
+    document.getElementById("status").innerText = "⚠️ اكتب حاجة الأول";
+    return;
+  }
+
+  // نص الرسالة
+  const message = `🔔 تسجيل جديد:\n1️⃣ ${f1}\n2️⃣ ${f2}`;
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text: message }),
+    });
+
+    const data = await res.json();
+
+    if (data.ok) {
+      document.getElementById("status").innerText = "✅ اتبعتت بنجاح!";
+    } else {
+      document.getElementById("status").innerText = "❌ خطأ: " + JSON.stringify(data);
+    }
+  } catch (e) {
+    document.getElementById("status").innerText = "❌ استثناء أثناء الإرسال: " + e.message;
+  }
+}
+</script>
+</body>
+</html>
